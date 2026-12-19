@@ -1,0 +1,1915 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Affiliate VO Studio</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            surface: {
+              dark: '#0b1120',
+              card: '#111a2e',
+              border: '#1e2c4a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- LameJS (Client-side MP3 Encoder untuk export audio ke CapCut) -->
+  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+  <style>
+    /* Smooth custom scrollbar & subtle glow */
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .dark .app-bg {
+      background:
+        radial-gradient(ellipse 65% 45% at 15% 10%, rgba(14, 165, 233, 0.14), transparent 60%),
+        radial-gradient(ellipse 55% 45% at 88% 18%, rgba(139, 92, 246, 0.16), transparent 60%),
+        #070d19;
+    }
+    .app-bg {
+      background:
+        radial-gradient(ellipse 65% 45% at 15% 10%, rgba(14, 165, 233, 0.08), transparent 60%),
+        radial-gradient(ellipse 55% 45% at 88% 18%, rgba(139, 92, 246, 0.08), transparent 60%),
+        #f1f5f9;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.28s ease-out forwards;
+    }
+    .glass-pill {
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.7; }
+    }
+    .pulse-dot {
+      animation: pulseDot 2s infinite;
+    }
+  </style>
+</head>
+<body class="app-bg min-h-screen text-slate-900 dark:text-slate-100 transition-colors duration-300 pb-28">
+
+  <!-- Toast Notification Container (replaces alert()) -->
+  <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-80 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Confirmation Modal (replaces confirm()) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-700/80 shadow-2xl p-6 animate-fade-in">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-500 flex items-center justify-center">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h3 id="confirm-title" class="text-base font-bold text-slate-900 dark:text-white">Konfirmasi</h3>
+      </div>
+      <p id="confirm-message" class="text-sm text-slate-600 dark:text-slate-300 mb-6"></p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="confirm-cancel" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          Batal
+        </button>
+        <button id="confirm-ok" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white transition shadow-lg shadow-rose-600/20">
+          Ya, Lanjutkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Status Modal -->
+  <div id="status-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-700/80 shadow-2xl p-6 animate-fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-violet-600 text-white flex items-center justify-center shadow-lg">
+            <i class="fa-solid fa-bolt"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold">Status Sistem AI</h3>
+            <p class="text-xs text-emerald-500 font-medium">Terhubung • Siap Digunakan</p>
+          </div>
+        </div>
+        <button id="close-status-modal" type="button" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="space-y-3 text-sm">
+        <div class="flex justify-between py-2 border-b border-slate-200 dark:border-slate-800">
+          <span class="text-slate-500 dark:text-slate-400">Model Mesin AI</span>
+          <span class="font-semibold font-mono text-xs bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-md">gemini-3-flash-preview</span>
+        </div>
+        <div class="flex justify-between py-2 border-b border-slate-200 dark:border-slate-800">
+          <span class="text-slate-500 dark:text-slate-400">Kemampuan Multimodal</span>
+          <span class="font-semibold text-cyan-600 dark:text-cyan-400">Teks & Gambar Produk</span>
+        </div>
+        <div class="flex justify-between py-2 border-b border-slate-200 dark:border-slate-800">
+          <span class="text-slate-500 dark:text-slate-400">Format Keluaran</span>
+          <span class="font-semibold">JSON Terstruktur</span>
+        </div>
+        <div class="flex justify-between py-2">
+          <span class="text-slate-500 dark:text-slate-400">Riwayat Anti-Duplikasi</span>
+          <span id="modal-history-count" class="font-semibold text-violet-600 dark:text-violet-400">0 hook tersimpan</span>
+        </div>
+      </div>
+      <p class="mt-4 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+        Semua riwayat naskah dan hook disimpan secara lokal di browser Anda (<code>localStorage</code>) untuk menjaga privasi dan mencegah pengulangan hook antar konten.
+      </p>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="max-w-3xl mx-auto px-4 pt-6 sm:pt-8">
+
+    <!-- Header -->
+    <header class="mb-6">
+      <div class="flex items-start sm:items-center justify-between gap-4 mb-5">
+        <div class="flex items-center gap-3.5">
+          <!-- App Icon -->
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-cyan-400 via-blue-500 to-violet-600 p-[2px] shadow-lg shadow-cyan-500/20 shrink-0">
+            <div class="w-full h-full rounded-[14px] bg-slate-900 flex items-center justify-center">
+              <i class="fa-solid fa-microphone-lines text-xl sm:text-2xl text-transparent bg-clip-text bg-gradient-to-br from-cyan-300 to-violet-400"></i>
+            </div>
+          </div>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight flex flex-wrap items-center gap-2">
+              <span>Affiliate <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-500 to-violet-500">VO Studio</span></span>
+            </h1>
+            <div class="mt-1 inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 pulse-dot"></span>
+              Sistem AI Siap (Canvas)
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Reset / Refresh Button -->
+        <button id="btn-reset-form" type="button" title="Reset form & hasil" class="w-10 h-10 rounded-full border border-slate-300 dark:border-slate-700/80 bg-white/80 dark:bg-slate-900/70 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-cyan-400 flex items-center justify-center transition shadow-sm shrink-0">
+          <i class="fa-solid fa-rotate"></i>
+        </button>
+      </div>
+
+      <!-- Control Bar: Status AI (left) & Mode Terang/Gelap (right) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button id="btn-status-ai" type="button" class="flex items-center justify-between px-4 py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-violet-600 text-white font-semibold text-sm shadow-lg shadow-cyan-500/20 hover:opacity-95 active:scale-[0.99] transition">
+          <span class="flex items-center gap-2.5">
+            <i class="fa-solid fa-bolt"></i>
+            Status AI
+          </span>
+          <i class="fa-solid fa-chevron-right text-xs opacity-80"></i>
+        </button>
+
+        <button id="btn-theme-toggle" type="button" class="flex items-center justify-between px-4 py-3 rounded-2xl bg-white dark:bg-[#111a2e]/90 border border-slate-200 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 font-semibold text-sm shadow-sm hover:border-cyan-500/50 transition">
+          <span class="flex items-center gap-2.5">
+            <i id="theme-icon" class="fa-solid fa-sun text-amber-400"></i>
+            <span id="theme-label">Mode Terang</span>
+          </span>
+          <div class="w-11 h-6 rounded-full bg-slate-200 dark:bg-slate-700 p-0.5 transition-colors flex items-center justify-start dark:justify-end">
+            <div class="w-5 h-5 rounded-full bg-white shadow-sm transform transition-transform"></div>
+          </div>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== TAB 1: BERANDA ==================== -->
+    <main id="tab-home" class="space-y-6 animate-fade-in">
+      <!-- Step Badge & Title -->
+      <div class="text-center pt-2 pb-1">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold tracking-wider uppercase bg-violet-500/10 dark:bg-violet-500/15 text-violet-600 dark:text-violet-300 border border-violet-500/25">
+          <span class="w-1.5 h-1.5 rounded-full bg-violet-500"></span>
+          Langkah 1 • Sumber Materi
+        </span>
+        <h2 class="mt-3 text-xl sm:text-2xl font-bold tracking-tight">Input Gambar atau Naskah</h2>
+        <p class="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+          Pilih upload foto produk atau isi detail narasi untuk membuat naskah VO &amp; scene list anti-duplikasi.
+        </p>
+      </div>
+
+      <!-- Dashed Mode Picker Card -->
+      <div class="rounded-3xl border border-slate-200 dark:border-slate-700/70 bg-white/70 dark:bg-[#0e1729]/80 p-3 sm:p-5 shadow-xl shadow-slate-900/5 dark:shadow-black/30">
+        <div class="rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700/90 p-5 sm:p-7">
+
+          <!-- Mode Selector Buttons (when no mode expanded or switching) -->
+          <div class="flex flex-col items-center justify-center text-center mb-5">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-400/20 to-violet-500/20 border border-sky-500/30 flex items-center justify-center mb-4">
+              <i class="fa-regular fa-image text-2xl text-sky-500 dark:text-sky-400"></i>
+            </div>
+
+            <div class="w-full max-w-xs space-y-2.5">
+              <button id="btn-mode-image" type="button" class="w-full py-3.5 px-5 rounded-full font-semibold text-sm text-white bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-600 shadow-lg shadow-cyan-500/25 hover:opacity-95 active:scale-[0.98] transition flex items-center justify-center gap-2.5">
+                <i class="fa-regular fa-images"></i>
+                Galeri Produk
+              </button>
+
+              <div class="flex items-center gap-3 py-1">
+                <div class="h-px flex-1 bg-slate-200 dark:bg-slate-700/80"></div>
+                <span class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">atau</span>
+                <div class="h-px flex-1 bg-slate-200 dark:bg-slate-700/80"></div>
+              </div>
+
+              <button id="btn-mode-text" type="button" class="w-full py-3.5 px-5 rounded-full font-semibold text-sm bg-slate-100 dark:bg-[#111a2e] text-slate-700 dark:text-slate-100 border border-slate-300 dark:border-slate-700 hover:border-cyan-500/60 transition flex items-center justify-center gap-2.5">
+                <i class="fa-solid fa-pen-nib text-cyan-500"></i>
+                Narasi Siap Pakai
+              </button>
+            </div>
+          </div>
+
+          <!-- Hidden File Input -->
+          <input id="product-image-input" type="file" accept="image/*" class="hidden" />
+
+          <!-- MODE A: Image Upload Preview & Optional Notes -->
+          <div id="panel-mode-image" class="hidden space-y-4 pt-4 border-t border-slate-200 dark:border-slate-800 animate-fade-in">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
+                <i class="fa-solid fa-camera mr-1"></i> Mode Galeri Produk (Multimodal)
+              </span>
+              <button id="btn-change-image" type="button" class="text-xs font-medium text-slate-500 hover:text-cyan-500 underline">
+                Ganti Foto
+              </button>
+            </div>
+
+            <div class="relative rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-900/5 dark:bg-slate-950/60 flex items-center justify-center max-h-72">
+              <img id="image-preview" src="" alt="Preview Produk" class="max-h-72 w-auto object-contain" />
+            </div>
+
+            <div>
+              <label for="image-extra-notes" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                Catatan Tambahan Produk (Opsional)
+              </label>
+              <textarea id="image-extra-notes" rows="2" placeholder="Misal: harga promo 35rb, bahan katun, target ibu rumah tangga, jangan klaim hasil instan..." class="w-full rounded-xl bg-slate-50 dark:bg-slate-900/90 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500/50 transition"></textarea>
+            </div>
+          </div>
+
+          <!-- MODE B: Text Narration Form -->
+          <div id="panel-mode-text" class="hidden space-y-4 pt-4 border-t border-slate-200 dark:border-slate-800 animate-fade-in">
+            <span class="block text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">
+              <i class="fa-solid fa-align-left mr-1"></i> Mode Narasi Siap Pakai
+            </span>
+
+            <div>
+              <label for="input-product-name" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                Nama Produk <span class="text-rose-500">*</span>
+              </label>
+              <input id="input-product-name" type="text" placeholder="Contoh: Neem Oil Plus Spray Tanaman Hias 250ml" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900/90 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500/50 transition" />
+            </div>
+
+            <div>
+              <label for="input-product-facts" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                Keunggulan / Fakta Produk (1 baris = 1 poin)
+              </label>
+              <textarea id="input-product-facts" rows="3" placeholder="Berbasis minyak nimba&#10;Kemasan spray siap pakai&#10;Membantu perawatan daun dari hama ringan" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900/90 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500/50 transition"></textarea>
+            </div>
+
+            <div>
+              <label for="input-claim-limits" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                Batasan Klaim / Larangan Kata
+              </label>
+              <input id="input-claim-limits" type="text" placeholder="Contoh: Jangan janji bebas hama 100% dalam sekali semprot" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900/90 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500/50 transition" />
+            </div>
+          </div>
+
+          <!-- Shared Settings: Duration, Hook Count, Anti-Duplication Toggle -->
+          <div class="mt-5 pt-5 border-t border-slate-200 dark:border-slate-800 space-y-4">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="input-duration" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                  Target Durasi
+                </label>
+                <select id="input-duration" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900/90 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500/50 transition">
+                  <option value="20">20 Detik (~50 kata)</option>
+                  <option value="30" selected>30 Detik (~75 kata)</option>
+                  <option value="40">40 Detik (~100 kata)</option>
+                  <option value="45">45 Detik (~115 kata)</option>
+                </select>
+              </div>
+              <div>
+                <label for="input-hook-count" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                  Jumlah Variasi Hook
+                </label>
+                <select id="input-hook-count" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900/90 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500/50 transition">
+                  <option value="3">3 Hook</option>
+                  <option value="4" selected>4 Hook (Direkomendasikan)</option>
+                  <option value="5">5 Hook</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Anti-Duplication Toggle -->
+            <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700/80 cursor-pointer">
+              <div>
+                <div class="text-sm font-semibold flex items-center gap-2">
+                  <i class="fa-solid fa-shield-halved text-cyan-500"></i>
+                  Gunakan Riwayat Anti-Duplikasi
+                </div>
+                <p id="anti-dup-hint" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  Otomatis menghindari pola hook dari riwayat tersimpan (0 hook).
+                </p>
+              </div>
+              <input id="toggle-anti-dup" type="checkbox" checked class="w-5 h-5 accent-cyan-500 rounded cursor-pointer shrink-0" />
+            </label>
+
+            <!-- Generate CTA Button -->
+            <button id="btn-generate" type="button" class="w-full py-4 px-6 rounded-2xl font-bold text-sm sm:text-base text-white bg-gradient-to-r from-cyan-500 via-blue-600 to-violet-600 shadow-xl shadow-cyan-500/25 hover:opacity-95 active:scale-[0.99] transition flex items-center justify-center gap-2.5 disabled:opacity-60 disabled:cursor-not-allowed">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>Generate Naskah VO &amp; Scene List</span>
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div id="loading-card" class="hidden rounded-3xl border border-cyan-500/30 bg-white dark:bg-[#111a2e] p-8 text-center shadow-xl animate-fade-in">
+        <div class="w-14 h-14 mx-auto rounded-full border-4 border-slate-200 dark:border-slate-700 border-t-cyan-500 animate-spin mb-4"></div>
+        <h3 class="text-base font-bold">Meracik Naskah VO &amp; Scene List...</h3>
+        <p id="loading-subtitle" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+          Gemini AI sedang menyusun variasi hook unik dan memetakan arahan visual.
+        </p>
+      </div>
+
+      <!-- Error State -->
+      <div id="error-card" class="hidden rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-700 dark:text-rose-300 animate-fade-in">
+        <div class="flex items-start gap-3">
+          <i class="fa-solid fa-circle-exclamation text-rose-500 mt-0.5"></i>
+          <div>
+            <p class="font-bold">Gagal memproses permintaan</p>
+            <p id="error-message" class="text-xs mt-1 opacity-90"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Output Results Container -->
+      <section id="results-section" class="hidden space-y-5 animate-fade-in"></section>
+    </main>
+
+    <!-- ==================== TAB 2: RIWAYAT ==================== -->
+    <section id="tab-history" class="hidden space-y-4 animate-fade-in">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+        <div>
+          <h2 class="text-xl font-bold">Riwayat Generate</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Tersimpan otomatis di browser. Hook di sini dipakai sebagai daftar anti-duplikasi.
+          </p>
+        </div>
+        <button id="btn-clear-all-history" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/25 hover:bg-rose-500/20 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-trash-can"></i>
+          Reset Semua Riwayat
+        </button>
+      </div>
+
+      <div id="history-list" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== TAB 3: TENTANG ==================== -->
+    <section id="tab-about" class="hidden space-y-4 animate-fade-in">
+      <div class="rounded-3xl bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-700/80 p-6 shadow-xl space-y-5">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-500 to-violet-600 text-white flex items-center justify-center shadow-lg">
+            <i class="fa-solid fa-circle-info text-xl"></i>
+          </div>
+          <div>
+            <h2 class="text-lg font-bold">Tentang Affiliate VO Studio</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Versi 1.0 • Asisten Naskah TikTok Affiliate</p>
+          </div>
+        </div>
+
+        <div class="space-y-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+          <p>
+            <strong>Affiliate VO Studio</strong> dirancang untuk membantu kreator afiliasi membuat naskah <em>voice over</em> (VO), variasi <em>hook</em> yang benar-benar berbeda sudut pandangnya, serta daftar adegan (<em>scene list</em>) siap syuting.
+          </p>
+
+          <div class="rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 p-4 space-y-2.5">
+            <h3 class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <i class="fa-solid fa-wand-sparkles text-cyan-500"></i>
+              Cara Kerja
+            </h3>
+            <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm">
+              <li><strong>Galeri Produk:</strong> Unggah foto produk agar Gemini AI membaca visual kemasan/produk dan menyusun naskah yang relevan.</li>
+              <li><strong>Narasi Siap Pakai:</strong> Masukkan nama produk, fakta keunggulan, dan batasan klaim secara manual.</li>
+              <li><strong>Anti-Duplikasi Otomatis:</strong> Setiap hook yang berhasil dibuat disimpan di <code>localStorage</code> dan dikirim sebagai daftar larangan saat membuat variasi baru.</li>
+            </ul>
+          </div>
+
+          <div class="rounded-2xl bg-emerald-500/10 border border-emerald-500/25 p-4 text-xs sm:text-sm text-emerald-800 dark:text-emerald-300">
+            <div class="font-bold flex items-center gap-2 mb-1">
+              <i class="fa-solid fa-lock"></i>
+              Catatan Keamanan &amp; Privasi
+            </div>
+            Seluruh riwayat naskah dan preferensi tema Anda disimpan secara <strong>lokal di browser</strong> menggunakan <code>localStorage</code>. Jangan memasukkan data pribadi sensitif seperti kata sandi, nomor kartu, atau dokumen rahasia.
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Floating Pill Bottom Navigation Bar -->
+  <nav aria-label="Navigasi Utama" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40">
+    <div class="glass-pill flex items-center gap-1 sm:gap-2 px-2 py-2 rounded-full bg-white/85 dark:bg-[#0f172a]/85 border border-slate-200/90 dark:border-slate-700/80 shadow-2xl shadow-slate-900/20 dark:shadow-black/60">
+      <button type="button" data-tab="home" class="nav-btn flex flex-col items-center justify-center w-20 sm:w-24 py-1.5 rounded-full transition text-cyan-600 dark:text-cyan-400">
+        <i class="fa-solid fa-house text-base"></i>
+        <span class="text-[11px] font-bold mt-0.5">Beranda</span>
+        <span class="nav-indicator w-5 h-0.5 rounded-full bg-cyan-500 mt-1"></span>
+      </button>
+
+      <button type="button" data-tab="history" class="nav-btn flex flex-col items-center justify-center w-20 sm:w-24 py-1.5 rounded-full transition text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+        <div class="relative">
+          <i class="fa-solid fa-clipboard-list text-base"></i>
+          <span id="history-badge" class="hidden absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-violet-600 text-white text-[9px] font-bold flex items-center justify-center">0</span>
+        </div>
+        <span class="text-[11px] font-semibold mt-0.5">Riwayat</span>
+        <span class="nav-indicator w-5 h-0.5 rounded-full bg-transparent mt-1"></span>
+      </button>
+
+      <button type="button" data-tab="about" class="nav-btn flex flex-col items-center justify-center w-20 sm:w-24 py-1.5 rounded-full transition text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+        <i class="fa-solid fa-circle-info text-base"></i>
+        <span class="text-[11px] font-semibold mt-0.5">Tentang</span>
+        <span class="nav-indicator w-5 h-0.5 rounded-full bg-transparent mt-1"></span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI & STATE APLIKASI
+    // =========================================================================
+    const STORAGE_KEY_HISTORY = 'affiliate_vo_studio_history_v1';
+    const STORAGE_KEY_THEME = 'affiliate_vo_studio_theme_v1';
+    const apiKey = ''; // Dikosongkan; Canvas menyediakan kunci saat runtime
+    const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+    const GEMINI_TTS_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+
+    const state = {
+      activeTab: 'home',
+      inputMode: 'none', // 'image' | 'text' | 'none'
+      imageBase64: null,
+      imageMimeType: null,
+      imageDataUrl: null,
+      currentResult: null,
+      isGenerating: false,
+      history: [],
+      // State TTS & Export MP4
+      ttsAudioBlob: null,
+      ttsAudioUrl: null,
+      ttsAudioDuration: 0,
+      ttsMp3Blob: null,
+      ttsMp3Url: null,
+      videoBlob: null,
+      videoUrl: null,
+      videoExt: 'mp4',
+      isGeneratingTTS: false,
+      isRenderingVideo: false
+    };
+
+    // =========================================================================
+    // UTILITAS UI (Toast, Modal Konfirmasi, Clipboard Aman iFrame)
+    // =========================================================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        error: 'bg-rose-600 text-white border-rose-500',
+        info: 'bg-slate-800 text-white border-slate-700'
+      };
+      const icons = {
+        success: 'fa-circle-check',
+        error: 'fa-circle-exclamation',
+        info: 'fa-circle-info'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-medium animate-fade-in ${colors[type] || colors.info}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    }
+
+    function showConfirmModal(title, message, onConfirm) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const cancelBtn = document.getElementById('confirm-cancel');
+      const okBtn = document.getElementById('confirm-ok');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        cancelBtn.onclick = null;
+        okBtn.onclick = null;
+      };
+
+      cancelBtn.onclick = cleanup;
+      okBtn.onclick = () => {
+        cleanup();
+        onConfirm();
+      };
+    }
+
+    function copyTextToClipboard(text, successMsg = 'Berhasil disalin ke clipboard!') {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        showToast(successMsg, 'success');
+      } catch (err) {
+        showToast('Gagal menyalin teks.', 'error');
+      }
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // =========================================================================
+    // MANAJEMEN TEMA (Default: Dark Mode)
+    // =========================================================================
+    function applyTheme(isDark) {
+      const html = document.documentElement;
+      const icon = document.getElementById('theme-icon');
+      const label = document.getElementById('theme-label');
+
+      if (isDark) {
+        html.classList.add('dark');
+        icon.className = 'fa-solid fa-sun text-amber-400';
+        label.textContent = 'Mode Terang';
+      } else {
+        html.classList.remove('dark');
+        icon.className = 'fa-solid fa-moon text-indigo-500';
+        label.textContent = 'Mode Gelap';
+      }
+      localStorage.setItem(STORAGE_KEY_THEME, isDark ? 'dark' : 'light');
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY_THEME);
+      applyTheme(saved !== 'light');
+    }
+
+    // =========================================================================
+    // MANAJEMEN RIWAYAT & ANTI-DUPLIKASI (localStorage)
+    // =========================================================================
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_HISTORY);
+        state.history = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(state.history)) state.history = [];
+      } catch (e) {
+        state.history = [];
+      }
+      updateHistoryCounters();
+    }
+
+    function saveHistory() {
+      try {
+        localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(state.history));
+      } catch (e) {
+        showToast('Penyimpanan browser penuh, hapus sebagian riwayat.', 'error');
+      }
+      updateHistoryCounters();
+    }
+
+    function getAllSavedHooks() {
+      const hooks = [];
+      state.history.forEach(item => {
+        if (item.data && Array.isArray(item.data.hook_variants)) {
+          item.data.hook_variants.forEach(h => {
+            if (h.teks_hook) hooks.push(h.teks_hook);
+          });
+        }
+      });
+      return [...new Set(hooks)].slice(0, 40);
+    }
+
+    function updateHistoryCounters() {
+      const count = state.history.length;
+      const hookCount = getAllSavedHooks().length;
+      const badge = document.getElementById('history-badge');
+      const hint = document.getElementById('anti-dup-hint');
+      const modalCount = document.getElementById('modal-history-count');
+
+      if (count > 0) {
+        badge.textContent = count > 99 ? '99+' : count;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+      hint.textContent = `Otomatis menghindari pola hook dari riwayat tersimpan (${hookCount} hook).`;
+      modalCount.textContent = `${hookCount} hook tersimpan`;
+    }
+
+    function addHistoryItem(data, sourceMode) {
+      const entry = {
+        id: 'vo_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        createdAt: new Date().toLocaleString('id-ID', {
+          day: '2-digit', month: 'short', year: 'numeric',
+          hour: '2-digit', minute: '2-digit'
+        }),
+        sourceMode,
+        data
+      };
+      state.history.unshift(entry);
+      if (state.history.length > 50) state.history = state.history.slice(0, 50);
+      saveHistory();
+    }
+
+    function renderHistoryList() {
+      const list = document.getElementById('history-list');
+      if (state.history.length === 0) {
+        list.innerHTML = `
+          <div class="rounded-3xl border-2 border-dashed border-slate-300 dark:border-slate-700/80 p-10 text-center">
+            <i class="fa-regular fa-folder-open text-3xl text-slate-400 mb-3"></i>
+            <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">Belum ada riwayat naskah</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Hasil generate dari tab Beranda akan muncul di sini otomatis.</p>
+          </div>`;
+        return;
+      }
+
+      list.innerHTML = state.history.map(item => {
+        const d = item.data || {};
+        const hookCount = (d.hook_variants || []).length;
+        const sceneCount = (d.scene_list || []).length;
+        const firstHook = (d.hook_variants && d.hook_variants[0]?.teks_hook) || 'Tanpa hook';
+        const modeBadge = item.sourceMode === 'image'
+          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-cyan-500/15 text-cyan-600 dark:text-cyan-400"><i class="fa-regular fa-image mr-1"></i>Gambar</span>'
+          : '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-violet-500/15 text-violet-600 dark:text-violet-400"><i class="fa-solid fa-pen-nib mr-1"></i>Teks</span>';
+
+        return `
+          <div class="rounded-2xl bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-700/80 p-4 shadow-sm hover:border-cyan-500/40 transition">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  ${modeBadge}
+                  <span class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(item.createdAt)}</span>
+                </div>
+                <h3 class="font-bold text-sm sm:text-base truncate">${escapeHtml(d.produk || 'Produk Affiliate')}</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mt-1 italic">"${escapeHtml(firstHook)}"</p>
+                <div class="flex items-center gap-3 mt-2 text-[11px] text-slate-500 dark:text-slate-400">
+                  <span><i class="fa-solid fa-bolt text-cyan-500 mr-1"></i>${hookCount} Hook</span>
+                  <span><i class="fa-solid fa-film text-violet-500 mr-1"></i>${sceneCount} Scene</span>
+                  <span><i class="fa-regular fa-clock mr-1"></i>${escapeHtml(d.durasi_target_detik || 30)}s</span>
+                </div>
+              </div>
+              <div class="flex flex-col sm:flex-row gap-1.5 shrink-0">
+                <button type="button" onclick="viewHistoryItem('${item.id}')" title="Lihat Detail" class="w-9 h-9 rounded-xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 hover:bg-cyan-500/20 flex items-center justify-center transition">
+                  <i class="fa-solid fa-eye text-xs"></i>
+                </button>
+                <button type="button" onclick="copyHistoryVO('${item.id}')" title="Salin Naskah VO" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition">
+                  <i class="fa-regular fa-copy text-xs"></i>
+                </button>
+                <button type="button" onclick="deleteHistoryItem('${item.id}')" title="Hapus" class="w-9 h-9 rounded-xl bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 flex items-center justify-center transition">
+                  <i class="fa-solid fa-trash-can text-xs"></i>
+                </button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    window.viewHistoryItem = function(id) {
+      const item = state.history.find(x => x.id === id);
+      if (!item) return;
+      state.currentResult = item.data;
+      renderResults(item.data);
+      switchTab('home');
+      document.getElementById('results-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    window.copyHistoryVO = function(id) {
+      const item = state.history.find(x => x.id === id);
+      if (!item) return;
+      copyTextToClipboard(formatVOAsText(item.data), 'Naskah VO dari riwayat tersalin!');
+    };
+
+    window.deleteHistoryItem = function(id) {
+      showConfirmModal('Hapus Riwayat', 'Yakin ingin menghapus item riwayat ini?', () => {
+        state.history = state.history.filter(x => x.id !== id);
+        saveHistory();
+        renderHistoryList();
+        showToast('Item riwayat dihapus.', 'info');
+      });
+    };
+
+    // =========================================================================
+    // NAVIGASI TAB
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.getElementById('tab-home').classList.toggle('hidden', tabName !== 'home');
+      document.getElementById('tab-history').classList.toggle('hidden', tabName !== 'history');
+      document.getElementById('tab-about').classList.toggle('hidden', tabName !== 'about');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        const indicator = btn.querySelector('.nav-indicator');
+        if (isActive) {
+          btn.classList.add('text-cyan-600', 'dark:text-cyan-400');
+          btn.classList.remove('text-slate-500', 'dark:text-slate-400');
+          indicator.classList.add('bg-cyan-500');
+          indicator.classList.remove('bg-transparent');
+        } else {
+          btn.classList.remove('text-cyan-600', 'dark:text-cyan-400');
+          btn.classList.add('text-slate-500', 'dark:text-slate-400');
+          indicator.classList.remove('bg-cyan-500');
+          indicator.classList.add('bg-transparent');
+        }
+      });
+
+      if (tabName === 'history') renderHistoryList();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // INTEGRASI GEMINI API (Multimodal & JSON Terstruktur + Exponential Backoff)
+    // =========================================================================
+    async function fetchWithBackoff(url, options, maxRetries = 4) {
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const response = await fetch(url, options);
+          if (response.status === 429 && attempt < maxRetries) {
+            await new Promise(r => setTimeout(r, delay));
+            delay *= 2;
+            continue;
+          }
+          return response;
+        } catch (err) {
+          if (attempt === maxRetries) throw err;
+          await new Promise(r => setTimeout(r, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    async function handleGenerate() {
+      if (state.isGenerating) return;
+
+      const duration = Number(document.getElementById('input-duration').value || 30);
+      const hookCount = Number(document.getElementById('input-hook-count').value || 4);
+      const useAntiDup = document.getElementById('toggle-anti-dup').checked;
+      const previousHooks = useAntiDup ? getAllSavedHooks() : [];
+
+      let userPromptText = '';
+      let parts = [];
+
+      if (state.inputMode === 'image' && state.imageBase64) {
+        const extraNotes = document.getElementById('image-extra-notes').value.trim();
+        userPromptText = JSON.stringify({
+          mode: 'gambar_produk',
+          instruksi_visual: 'Identifikasi nama, jenis, kemasan, dan keunggulan yang tampak pada gambar produk ini secara akurat tanpa mengarang klaim berlebihan.',
+          catatan_tambahan: extraNotes || 'Tidak ada catatan tambahan.',
+          durasi_target_detik: duration,
+          jumlah_hook: hookCount,
+          riwayat_hook_atau_naskah: previousHooks
+        });
+        parts = [
+          { text: userPromptText },
+          {
+            inlineData: {
+              mimeType: state.imageMimeType || 'image/jpeg',
+              data: state.imageBase64
+            }
+          }
+        ];
+      } else if (state.inputMode === 'text') {
+        const productName = document.getElementById('input-product-name').value.trim();
+        if (!productName) {
+          showToast('Isi nama produk terlebih dahulu.', 'error');
+          document.getElementById('input-product-name').focus();
+          return;
+        }
+        const facts = document.getElementById('input-product-facts').value
+          .split('\n').map(s => s.trim()).filter(Boolean);
+        const claimLimits = document.getElementById('input-claim-limits').value.trim();
+
+        userPromptText = JSON.stringify({
+          mode: 'narasi_teks',
+          produk: productName,
+          keunggulan_fakta: facts,
+          batasan_klaim: claimLimits || 'Hindari klaim medis, hasil instan, atau janji di luar fakta.',
+          durasi_target_detik: duration,
+          jumlah_hook: hookCount,
+          riwayat_hook_atau_naskah: previousHooks
+        });
+        parts = [{ text: userPromptText }];
+      } else {
+        showToast('Pilih "Galeri Produk" atau "Narasi Siap Pakai" terlebih dahulu.', 'error');
+        return;
+      }
+
+      const systemInstruction = `Kamu adalah produser naskah konten pendek untuk TikTok Affiliate Indonesia.
+Tugasmu membuat paket naskah Voice Over (VO), variasi hook yang berbeda sudut pandangnya (angle: Masalah, Pembuktian, Perbandingan, Miskonsepsi, atau Konteks Harian), dan scene list siap syuting.
+ATURAN ANTI-DUPLIKASI:
+1. Setiap variasi hook wajib memiliki angle berbeda, bukan sekadar parafrasa kata.
+2. Jika terdapat daftar riwayat_hook_atau_naskah, hindari pola pembuka dan frasa yang sudah pernah dipakai.
+ATURAN KONTEN & KEPATUHAN:
+- Bahasa Indonesia natural, lugas, tidak lebay, cocok untuk voiceover ${duration} detik (~${Math.round(duration * 2.5)} kata).
+- Jangan membuat klaim medis, hasil instan, atau janji di luar fakta produk.
+- Sertakan catatan kepatuhan / pengungkapan afiliasi.`;
+
+      const payload = {
+        contents: [{ role: 'user', parts }],
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        generationConfig: {
+          temperature: 0.85,
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              produk: { type: 'STRING' },
+              durasi_target_detik: { type: 'NUMBER' },
+              hook_variants: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    id: { type: 'STRING' },
+                    angle: { type: 'STRING' },
+                    teks_hook: { type: 'STRING' },
+                    alasan_berbeda: { type: 'STRING' }
+                  },
+                  required: ['id', 'angle', 'teks_hook']
+                }
+              },
+              naskah_vo_utama: {
+                type: 'OBJECT',
+                properties: {
+                  pembuka: { type: 'STRING' },
+                  isi_inti: { type: 'STRING' },
+                  penutup_cta: { type: 'STRING' },
+                  estimasi_kata: { type: 'NUMBER' }
+                },
+                required: ['pembuka', 'isi_inti', 'penutup_cta', 'estimasi_kata']
+              },
+              scene_list: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    scene: { type: 'NUMBER' },
+                    waktu_detik: { type: 'STRING' },
+                    visual: { type: 'STRING' },
+                    gerakan_kamera: { type: 'STRING' },
+                    overlay_teks: { type: 'STRING' },
+                    audio_cue: { type: 'STRING' }
+                  },
+                  required: ['scene', 'waktu_detik', 'visual', 'gerakan_kamera', 'overlay_teks', 'audio_cue']
+                }
+              },
+              catatan_kepatuhan: {
+                type: 'ARRAY',
+                items: { type: 'STRING' }
+              }
+            },
+            required: ['produk', 'durasi_target_detik', 'hook_variants', 'naskah_vo_utama', 'scene_list', 'catatan_kepatuhan']
+          }
+        }
+      };
+
+      setLoadingState(true);
+      try {
+        const res = await fetchWithBackoff(GEMINI_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}: Gagal menghubungi layanan AI.`);
+        }
+
+        const jsonRes = await res.json();
+        const rawText = jsonRes?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) {
+          throw new Error('Respon dari AI kosong atau tidak sesuai format.');
+        }
+
+        const parsed = JSON.parse(rawText.replace(/```json|```/g, '').trim());
+        state.currentResult = parsed;
+        addHistoryItem(parsed, state.inputMode);
+        renderResults(parsed);
+        showToast('Naskah VO & Scene List siap digunakan!', 'success');
+
+        setTimeout(() => {
+          document.getElementById('results-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 120);
+      } catch (err) {
+        document.getElementById('error-message').textContent = err.message || 'Terjadi kesalahan tak terduga.';
+        document.getElementById('error-card').classList.remove('hidden');
+        showToast('Gagal membuat naskah.', 'error');
+      } finally {
+        setLoadingState(false);
+      }
+    }
+
+    function setLoadingState(loading) {
+      state.isGenerating = loading;
+      const btn = document.getElementById('btn-generate');
+      btn.disabled = loading;
+      document.getElementById('loading-card').classList.toggle('hidden', !loading);
+      if (loading) {
+        document.getElementById('error-card').classList.add('hidden');
+        document.getElementById('results-section').classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // RENDER HASIL OUTPUT
+    // =========================================================================
+    function formatVOAsText(data) {
+      if (!data) return '';
+      const vo = data.naskah_vo_utama || {};
+      const hooks = (data.hook_variants || [])
+        .map(h => `- [${h.id} | ${h.angle}] ${h.teks_hook}`)
+        .join('\n');
+      return [
+        `PRODUK: ${data.produk || '-'} (${data.durasi_target_detik || 30} detik)`,
+        '',
+        'VARIASI HOOK:',
+        hooks,
+        '',
+        'NASKAH VO UTAMA:',
+        vo.pembuka || '',
+        vo.isi_inti || '',
+        vo.penutup_cta || ''
+      ].join('\n');
+    }
+
+    function getPlainVONarration(data) {
+      if (!data || !data.naskah_vo_utama) return '';
+      const vo = data.naskah_vo_utama;
+      return [vo.pembuka, vo.isi_inti, vo.penutup_cta].filter(Boolean).join(' ');
+    }
+
+    // =========================================================================
+    // UTILITAS TTS (PCM ke WAV) & EXPORT MP4 (Canvas 1080x1920 + MediaRecorder)
+    // =========================================================================
+    function base64ToArrayBuffer(base64) {
+      const binaryString = atob(base64);
+      const len = binaryString.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+      return bytes.buffer;
+    }
+
+    function writeString(view, offset, string) {
+      for (let i = 0; i < string.length; i++) {
+        view.setUint8(offset + i, string.charCodeAt(i));
+      }
+    }
+
+    function pcmToWav(pcm16, sampleRate = 24000) {
+      const numChannels = 1;
+      const bitsPerSample = 16;
+      const byteRate = sampleRate * numChannels * (bitsPerSample / 8);
+      const blockAlign = numChannels * (bitsPerSample / 8);
+      const dataSize = pcm16.length * 2;
+      const buffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buffer);
+
+      writeString(view, 0, 'RIFF');
+      view.setUint32(4, 36 + dataSize, true);
+      writeString(view, 8, 'WAVE');
+      writeString(view, 12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, byteRate, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, bitsPerSample, true);
+      writeString(view, 36, 'data');
+      view.setUint32(40, dataSize, true);
+
+      let offset = 44;
+      for (let i = 0; i < pcm16.length; i++, offset += 2) {
+        view.setInt16(offset, pcm16[i], true);
+      }
+      return new Blob([view], { type: 'audio/wav' });
+    }
+
+    /**
+     * Mengubah AudioBuffer atau array Int16Array PCM menjadi Blob MP3 (128 kbps) menggunakan lamejs
+     */
+    function floatToInt16(float32Array) {
+      const int16 = new Int16Array(float32Array.length);
+      for (let i = 0; i < float32Array.length; i++) {
+        const s = Math.max(-1, Math.min(1, float32Array[i]));
+        int16[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+      }
+      return int16;
+    }
+
+    function encodePcmToMp3(leftChannelInt16, rightChannelInt16, sampleRate = 24000, kbps = 128) {
+      if (typeof lamejs === 'undefined' || !lamejs.Mp3Encoder) {
+        throw new Error('Library lamejs belum termuat. Pastikan koneksi internet aktif.');
+      }
+      const channels = rightChannelInt16 ? 2 : 1;
+      const mp3Encoder = new lamejs.Mp3Encoder(channels, sampleRate, kbps);
+      const sampleBlockSize = 1152;
+      const mp3Data = [];
+
+      for (let i = 0; i < leftChannelInt16.length; i += sampleBlockSize) {
+        const leftChunk = leftChannelInt16.subarray(i, i + sampleBlockSize);
+        let mp3buf;
+        if (channels === 2 && rightChannelInt16) {
+          const rightChunk = rightChannelInt16.subarray(i, i + sampleBlockSize);
+          mp3buf = mp3Encoder.encodeBuffer(leftChunk, rightChunk);
+        } else {
+          mp3buf = mp3Encoder.encodeBuffer(leftChunk);
+        }
+        if (mp3buf.length > 0) {
+          mp3Data.push(mp3buf);
+        }
+      }
+
+      const endBuf = mp3Encoder.flush();
+      if (endBuf.length > 0) {
+        mp3Data.push(endBuf);
+      }
+
+      return new Blob(mp3Data, { type: 'audio/mpeg' });
+    }
+
+    async function encodeAudioBlobToMp3(audioBlob) {
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      try {
+        const arrayBuf = await audioBlob.arrayBuffer();
+        const audioBuffer = await audioCtx.decodeAudioData(arrayBuf);
+        const sampleRate = audioBuffer.sampleRate;
+        const leftInt16 = floatToInt16(audioBuffer.getChannelData(0));
+        const rightInt16 = audioBuffer.numberOfChannels > 1 ? floatToInt16(audioBuffer.getChannelData(1)) : null;
+        const mp3Blob = encodePcmToMp3(leftInt16, rightInt16, sampleRate, 128);
+        return { mp3Blob, duration: audioBuffer.duration };
+      } finally {
+        await audioCtx.close().catch(() => {});
+      }
+    }
+
+    function updateMp3UiInfo(mp3Blob, durationSec) {
+      const btnMp3 = document.getElementById('btn-download-mp3');
+      const mp3Meta = document.getElementById('mp3-meta-info');
+      if (!btnMp3 || !mp3Meta) return;
+
+      if (mp3Blob) {
+        const sizeKb = (mp3Blob.size / 1024).toFixed(1);
+        const sizeLabel = mp3Blob.size >= 1024 * 1024
+          ? `${(mp3Blob.size / (1024 * 1024)).toFixed(2)} MB`
+          : `${sizeKb} KB`;
+        const durLabel = `${(durationSec || 0).toFixed(1)} detik`;
+
+        btnMp3.classList.remove('hidden');
+        btnMp3.disabled = false;
+        mp3Meta.classList.remove('hidden');
+        mp3Meta.innerHTML = `<i class="fa-solid fa-file-audio text-emerald-500 mr-1"></i> File MP3 siap di-import ke CapCut • <strong>${sizeLabel}</strong> • <strong>${durLabel}</strong> (128 kbps)`;
+      } else {
+        btnMp3.classList.add('hidden');
+        mp3Meta.classList.add('hidden');
+      }
+    }
+
+    async function handleGenerateTTS() {
+      if (!state.currentResult || state.isGeneratingTTS) return;
+      const voiceName = document.getElementById('tts-voice-select')?.value || 'Kore';
+      const toneStyle = document.getElementById('tts-tone-input')?.value?.trim() || 'natural, ramah, dan antusias seperti kreator TikTok Indonesia';
+      const narration = getPlainVONarration(state.currentResult);
+      if (!narration) {
+        showToast('Naskah VO masih kosong.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btn-generate-tts');
+      const statusEl = document.getElementById('tts-status-text');
+      const audioWrap = document.getElementById('tts-audio-wrapper');
+      const audioEl = document.getElementById('tts-audio-player');
+      const btnExport = document.getElementById('btn-export-mp4');
+      const btnDownloadWav = document.getElementById('btn-download-wav');
+
+      state.isGeneratingTTS = true;
+      btn.disabled = true;
+      statusEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1 text-cyan-500"></i> Menghubungi Gemini TTS API...';
+      updateMp3UiInfo(null, 0);
+
+      try {
+        const payload = {
+          contents: [{
+            parts: [{ text: `Bacakan dengan gaya ${toneStyle}:\n${narration}` }]
+          }],
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: { voiceName }
+              }
+            }
+          },
+          model: 'gemini-2.5-flash-preview-tts'
+        };
+
+        const res = await fetchWithBackoff(GEMINI_TTS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status} - API TTS tidak tersedia atau membutuhkan API Key.`);
+        }
+
+        const result = await res.json();
+        const part = result?.candidates?.[0]?.content?.parts?.[0];
+        const audioData = part?.inlineData?.data;
+        const mimeType = part?.inlineData?.mimeType || 'audio/L16;rate=24000';
+
+        if (!audioData || !mimeType.startsWith('audio/')) {
+          throw new Error('Data audio tidak ditemukan pada respons Gemini TTS.');
+        }
+
+        const rateMatch = mimeType.match(/rate=(\d+)/);
+        const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+        const pcmBuffer = base64ToArrayBuffer(audioData);
+        const pcm16 = new Int16Array(pcmBuffer);
+        const wavBlob = pcmToWav(pcm16, sampleRate);
+
+        if (state.ttsAudioUrl) URL.revokeObjectURL(state.ttsAudioUrl);
+        if (state.ttsMp3Url) URL.revokeObjectURL(state.ttsMp3Url);
+        state.ttsAudioBlob = wavBlob;
+        state.ttsAudioUrl = URL.createObjectURL(wavBlob);
+
+        statusEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1 text-emerald-500"></i> Meng-encode audio ke format MP3 (128 kbps)...';
+        const mp3Blob = encodePcmToMp3(pcm16, null, sampleRate, 128);
+        state.ttsMp3Blob = mp3Blob;
+        state.ttsMp3Url = URL.createObjectURL(mp3Blob);
+        const estimatedDur = pcm16.length / sampleRate;
+        state.ttsAudioDuration = estimatedDur;
+
+        audioEl.src = state.ttsAudioUrl;
+        audioEl.onloadedmetadata = () => {
+          state.ttsAudioDuration = audioEl.duration || estimatedDur;
+          updateMp3UiInfo(state.ttsMp3Blob, state.ttsAudioDuration);
+        };
+        audioWrap.classList.remove('hidden');
+        btnExport.disabled = false;
+        btnDownloadWav.classList.remove('hidden');
+        updateMp3UiInfo(mp3Blob, estimatedDur);
+        statusEl.innerHTML = `<i class="fa-solid fa-circle-check mr-1 text-emerald-500"></i> Suara <strong>${escapeHtml(voiceName)}</strong> berhasil dibuat! Siap di-download sebagai MP3 (CapCut) atau diekspor ke MP4.`;
+        showToast('Audio Voice Over (MP3 & WAV) siap!', 'success');
+      } catch (err) {
+        // Fallback otomatis ke Web Speech API untuk preview suara
+        statusEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1 text-amber-500"></i> Mode Fallback (Web Speech API) aktif untuk preview suara. <strong>Catatan:</strong> Web Speech API tidak menghasilkan stream PCM yang bisa di-encode ke MP3 langsung di browser. Isi API key Gemini atau gunakan tombol <strong>Upload Audio Manual</strong> untuk mendapatkan file MP3 siap CapCut.`;
+        updateMp3UiInfo(null, 0);
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(narration);
+          utter.lang = 'id-ID';
+          utter.rate = 1.0;
+          window.speechSynthesis.speak(utter);
+          showToast('Memutar preview suara via browser (Web Speech API).', 'info');
+        } else {
+          showToast('Browser tidak mendukung Web Speech API.', 'error');
+        }
+      } finally {
+        state.isGeneratingTTS = false;
+        btn.disabled = false;
+      }
+    }
+
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const words = text.split(' ');
+      const lines = [];
+      let current = '';
+      for (const word of words) {
+        const test = current ? `${current} ${word}` : word;
+        if (ctx.measureText(test).width > maxWidth && current) {
+          lines.push(current);
+          current = word;
+        } else {
+          current = test;
+        }
+      }
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    async function handleExportMP4() {
+      if (!state.ttsAudioBlob || state.isRenderingVideo) {
+        showToast('Generate suara TTS atau unggah file audio terlebih dahulu.', 'error');
+        return;
+      }
+
+      const btnExport = document.getElementById('btn-export-mp4');
+      const progressWrap = document.getElementById('mp4-progress-wrapper');
+      const progressBar = document.getElementById('mp4-progress-bar');
+      const progressText = document.getElementById('mp4-progress-text');
+      const videoWrap = document.getElementById('mp4-video-wrapper');
+      const videoEl = document.getElementById('mp4-video-preview');
+      const downloadBtn = document.getElementById('btn-download-mp4');
+
+      state.isRenderingVideo = true;
+      btnExport.disabled = true;
+      progressWrap.classList.remove('hidden');
+      videoWrap.classList.add('hidden');
+      progressBar.style.width = '0%';
+      progressText.textContent = 'Menyiapkan kanvas 1080x1920...';
+
+      let audioCtx;
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1080;
+        canvas.height = 1920;
+        const ctx = canvas.getContext('2d');
+
+        // Muat gambar produk bila tersedia
+        let productImg = null;
+        if (state.imageDataUrl) {
+          productImg = await new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = () => resolve(null);
+            img.src = state.imageDataUrl;
+          });
+        }
+
+        // Decode audio blob agar bisa direkam ke stream MediaRecorder
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const arrayBuf = await state.ttsAudioBlob.arrayBuffer();
+        const audioBuffer = await audioCtx.decodeAudioData(arrayBuf);
+        const duration = Math.max(1, audioBuffer.duration);
+
+        const audioDest = audioCtx.createMediaStreamDestination();
+        const audioSource = audioCtx.createBufferSource();
+        audioSource.buffer = audioBuffer;
+        audioSource.connect(audioDest);
+
+        // Gabungkan video stream dari canvas + audio stream
+        const canvasStream = canvas.captureStream(30);
+        const combinedStream = new MediaStream([
+          ...canvasStream.getVideoTracks(),
+          ...audioDest.stream.getAudioTracks()
+        ]);
+
+        // Pilih MIME type MP4 jika didukung browser, fallback ke WebM
+        let mimeType = 'video/webm;codecs=vp9,opus';
+        let ext = 'webm';
+        if (typeof MediaRecorder !== 'undefined') {
+          if (MediaRecorder.isTypeSupported('video/mp4;codecs=avc1,mp4a.40.2')) {
+            mimeType = 'video/mp4;codecs=avc1,mp4a.40.2';
+            ext = 'mp4';
+          } else if (MediaRecorder.isTypeSupported('video/mp4')) {
+            mimeType = 'video/mp4';
+            ext = 'mp4';
+          } else if (MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')) {
+            mimeType = 'video/webm;codecs=vp8,opus';
+            ext = 'webm';
+          }
+        }
+
+        const recorder = new MediaRecorder(combinedStream, { mimeType });
+        const chunks = [];
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+
+        const title = state.currentResult?.produk || 'Produk Affiliate';
+        const narration = getPlainVONarration(state.currentResult);
+        const subtitleLines = wrapCanvasText(ctx, narration, 900);
+
+        const drawFrame = (elapsed) => {
+          const pct = Math.min(1, elapsed / duration);
+
+          // Background gradient estetik gelap
+          const grad = ctx.createLinearGradient(0, 0, 1080, 1920);
+          grad.addColorStop(0, '#070d19');
+          grad.addColorStop(0.5, '#0f172a');
+          grad.addColorStop(1, '#1e1b4b');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, 1080, 1920);
+
+          // Glow accent
+          const glow1 = ctx.createRadialGradient(220, 320, 40, 220, 320, 460);
+          glow1.addColorStop(0, 'rgba(6, 182, 212, 0.28)');
+          glow1.addColorStop(1, 'rgba(6, 182, 212, 0)');
+          ctx.fillStyle = glow1;
+          ctx.fillRect(0, 0, 1080, 1920);
+
+          const glow2 = ctx.createRadialGradient(860, 1520, 40, 860, 1520, 500);
+          glow2.addColorStop(0, 'rgba(139, 92, 246, 0.28)');
+          glow2.addColorStop(1, 'rgba(139, 92, 246, 0)');
+          ctx.fillStyle = glow2;
+          ctx.fillRect(0, 0, 1080, 1920);
+
+          // Badge header
+          ctx.fillStyle = 'rgba(255,255,255,0.12)';
+          ctx.beginPath();
+          ctx.roundRect(330, 110, 420, 62, 31);
+          ctx.fill();
+          ctx.fillStyle = '#38bdf8';
+          ctx.font = 'bold 26px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('AFFILIATE VO STUDIO', 540, 150);
+
+          // Judul Produk
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = '800 50px Inter, sans-serif';
+          const titleLines = wrapCanvasText(ctx, title, 920).slice(0, 2);
+          titleLines.forEach((line, idx) => {
+            ctx.fillText(line, 540, 270 + idx * 62);
+          });
+
+          // Foto Produk (jika ada)
+          if (productImg) {
+            const boxX = 190, boxY = 390, boxW = 700, boxH = 660;
+            ctx.save();
+            ctx.beginPath();
+            ctx.roundRect(boxX, boxY, boxW, boxH, 36);
+            ctx.clip();
+            const scale = Math.max(boxW / productImg.width, boxH / productImg.height);
+            const dw = productImg.width * scale;
+            const dh = productImg.height * scale;
+            ctx.drawImage(productImg, boxX + (boxW - dw) / 2, boxY + (boxH - dh) / 2, dw, dh);
+            ctx.restore();
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.roundRect(boxX, boxY, boxW, boxH, 36);
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.75)';
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(190, 420, 700, 460, 36);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '600 34px Inter, sans-serif';
+            ctx.fillText('Voice Over Mode • 9:16', 540, 660);
+          }
+
+          // Subtitle / Naskah VO berjalan
+          const subYStart = productImg ? 1150 : 1020;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+          ctx.beginPath();
+          ctx.roundRect(70, subYStart - 60, 940, 470, 32);
+          ctx.fill();
+
+          ctx.font = '600 38px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          const visibleLines = 6;
+          const activeLineIdx = Math.min(
+            Math.max(0, subtitleLines.length - 1),
+            Math.floor(pct * subtitleLines.length)
+          );
+          const startIdx = Math.max(0, Math.min(subtitleLines.length - visibleLines, activeLineIdx - 2));
+          const endIdx = Math.min(subtitleLines.length, startIdx + visibleLines);
+
+          for (let i = startIdx; i < endIdx; i++) {
+            const drawY = subYStart + 25 + (i - startIdx) * 62;
+            ctx.fillStyle = i === activeLineIdx ? '#38bdf8' : '#e2e8f0';
+            ctx.fillText(subtitleLines[i], 540, drawY);
+          }
+
+          // Progress bar di bagian bawah video
+          const barW = 860, barH = 16, barX = 110, barY = 1750;
+          ctx.fillStyle = 'rgba(255,255,255,0.18)';
+          ctx.beginPath();
+          ctx.roundRect(barX, barY, barW, barH, 8);
+          ctx.fill();
+          ctx.fillStyle = '#06b6d4';
+          ctx.beginPath();
+          ctx.roundRect(barX, barY, Math.max(16, barW * pct), barH, 8);
+          ctx.fill();
+
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '500 24px Inter, sans-serif';
+          ctx.fillText(`${elapsed.toFixed(1)}s / ${duration.toFixed(1)}s`, 540, 1815);
+        };
+
+        await new Promise((resolve) => {
+          recorder.onstop = resolve;
+          recorder.start(150);
+          audioSource.start(0);
+
+          const startTime = performance.now();
+          const tick = () => {
+            const elapsed = (performance.now() - startTime) / 1000;
+            const pct = Math.min(100, Math.round((elapsed / duration) * 100));
+            progressBar.style.width = `${pct}%`;
+            progressText.textContent = `Merender video (${ext.toUpperCase()})... ${pct}%`;
+            drawFrame(Math.min(elapsed, duration));
+
+            if (elapsed < duration) {
+              requestAnimationFrame(tick);
+            } else {
+              recorder.stop();
+              audioSource.stop();
+            }
+          };
+          requestAnimationFrame(tick);
+        });
+
+        const blob = new Blob(chunks, { type: mimeType });
+        if (state.videoUrl) URL.revokeObjectURL(state.videoUrl);
+        state.videoBlob = blob;
+        state.videoUrl = URL.createObjectURL(blob);
+        state.videoExt = ext;
+
+        videoEl.src = state.videoUrl;
+        videoWrap.classList.remove('hidden');
+        downloadBtn.innerHTML = `<i class="fa-solid fa-download"></i> Download ${ext.toUpperCase()} (${(blob.size / (1024 * 1024)).toFixed(2)} MB)`;
+        progressText.textContent = `Selesai! Format: ${ext.toUpperCase()}`;
+        showToast(`Video ${ext.toUpperCase()} siap didownload!`, 'success');
+      } catch (err) {
+        progressText.textContent = 'Gagal merender video.';
+        showToast('Gagal export video: ' + (err.message || err), 'error');
+      } finally {
+        if (audioCtx) audioCtx.close().catch(() => {});
+        state.isRenderingVideo = false;
+        btnExport.disabled = false;
+      }
+    }
+
+    function renderResults(data) {
+      const container = document.getElementById('results-section');
+      const vo = data.naskah_vo_utama || {};
+      const hooks = data.hook_variants || [];
+      const scenes = data.scene_list || [];
+      const notes = data.catatan_kepatuhan || [];
+
+      const hooksHtml = hooks.map(h => `
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 hover:border-cyan-500/40 transition">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-cyan-500/15 text-cyan-600 dark:text-cyan-400">
+              ${escapeHtml(h.id)} • ${escapeHtml(h.angle)}
+            </span>
+            <button type="button" data-copy-hook="${escapeHtml(h.teks_hook)}" class="btn-copy-single-hook text-xs font-medium text-slate-500 hover:text-cyan-500 transition flex items-center gap-1">
+              <i class="fa-regular fa-copy"></i> Salin
+            </button>
+          </div>
+          <p class="text-sm font-semibold leading-relaxed">"${escapeHtml(h.teks_hook)}"</p>
+          ${h.alasan_berbeda ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">${escapeHtml(h.alasan_berbeda)}</p>` : ''}
+        </div>
+      `).join('');
+
+      const scenesHtml = scenes.map(s => `
+        <tr class="border-b border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+          <td class="py-3 px-3 font-bold text-cyan-600 dark:text-cyan-400 whitespace-nowrap">${escapeHtml(s.scene)}</td>
+          <td class="py-3 px-3 font-mono text-xs whitespace-nowrap">${escapeHtml(s.waktu_detik)}</td>
+          <td class="py-3 px-3 min-w-[180px]">${escapeHtml(s.visual)}</td>
+          <td class="py-3 px-3 min-w-[120px] text-slate-500 dark:text-slate-300">${escapeHtml(s.gerakan_kamera)}</td>
+          <td class="py-3 px-3 min-w-[140px] font-medium">${escapeHtml(s.overlay_teks)}</td>
+          <td class="py-3 px-3 min-w-[130px] text-slate-500 dark:text-slate-400">${escapeHtml(s.audio_cue)}</td>
+        </tr>
+      `).join('');
+
+      const notesHtml = notes.map(n => `<li class="text-xs sm:text-sm">${escapeHtml(n)}</li>`).join('');
+
+      container.innerHTML = `
+        <!-- Header & Action Buttons -->
+        <div class="rounded-3xl bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-700/80 p-5 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-500">
+                <i class="fa-solid fa-check-double mr-1"></i> Hasil Siap Pakai
+              </span>
+              <h2 class="text-lg sm:text-xl font-extrabold">${escapeHtml(data.produk || 'Naskah Produk')}</h2>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+              <i class="fa-regular fa-clock mr-1 text-cyan-500"></i>${escapeHtml(data.durasi_target_detik || 30)} Detik
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button id="btn-copy-all-vo" type="button" class="py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-cyan-500 to-blue-600 text-white hover:opacity-95 transition flex items-center justify-center gap-2">
+              <i class="fa-regular fa-copy"></i> Salin Semua Naskah VO
+            </button>
+            <button id="btn-copy-json" type="button" class="py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-code"></i> Salin JSON
+            </button>
+            <button id="btn-regenerate" type="button" class="py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-violet-500/15 text-violet-700 dark:text-violet-300 border border-violet-500/30 hover:bg-violet-500/25 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-arrows-rotate"></i> Buat Ulang / Variasi Baru
+            </button>
+          </div>
+        </div>
+
+        <!-- Variasi Hook -->
+        <div class="rounded-3xl bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-700/80 p-5 shadow-xl">
+          <h3 class="text-base font-bold mb-3.5 flex items-center gap-2">
+            <i class="fa-solid fa-bolt text-cyan-500"></i>
+            Variasi Hook (Angle Berbeda)
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${hooksHtml}
+          </div>
+        </div>
+
+        <!-- Naskah VO Utama -->
+        <div class="rounded-3xl bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-700/80 p-5 shadow-xl space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-base font-bold flex items-center gap-2">
+              <i class="fa-solid fa-microphone-lines text-violet-500"></i>
+              Naskah VO Utama
+            </h3>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-violet-500/15 text-violet-600 dark:text-violet-300">
+              ~${escapeHtml(vo.estimasi_kata || 0)} kata
+            </span>
+          </div>
+
+          <div class="space-y-3 text-sm leading-relaxed">
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800">
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-cyan-500 mb-1">Pembuka</span>
+              <p>${escapeHtml(vo.pembuka)}</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800">
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-blue-500 mb-1">Isi Inti</span>
+              <p>${escapeHtml(vo.isi_inti)}</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800">
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-violet-500 mb-1">Penutup / CTA</span>
+              <p>${escapeHtml(vo.penutup_cta)}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Audio Voice Over (TTS) & Export MP4 -->
+        <div class="rounded-3xl bg-white dark:bg-[#111a2e] border border-cyan-500/35 p-5 shadow-xl space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-bold flex items-center gap-2">
+              <i class="fa-solid fa-volume-high text-cyan-500"></i>
+              Audio Voice Over (TTS) &amp; Export MP4
+            </h3>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-500/15 text-cyan-600 dark:text-cyan-400">
+              Rasio 9:16 • 1080x1920
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="tts-voice-select" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                Pilihan Suara (Gemini TTS)
+              </label>
+              <select id="tts-voice-select" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900/90 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm">
+                <option value="Kore" selected>Kore (Tegas &amp; Jelas)</option>
+                <option value="Puck">Puck (Ceria &amp; Enerjik)</option>
+                <option value="Zephyr">Zephyr (Cerah &amp; Natural)</option>
+                <option value="Aoede">Aoede (Santai &amp; Mengalir)</option>
+              </select>
+            </div>
+            <div>
+              <label for="tts-tone-input" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                Gaya Bicara
+              </label>
+              <input id="tts-tone-input" type="text" value="natural, ramah, dan antusias" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900/90 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button id="btn-generate-tts" type="button" class="py-3 px-4 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-cyan-500 to-blue-600 hover:opacity-95 transition flex items-center justify-center gap-2 disabled:opacity-60">
+              <i class="fa-solid fa-play"></i>
+              Generate Suara (TTS)
+            </button>
+            <label class="py-3 px-4 rounded-xl font-semibold text-sm bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:border-cyan-500/60 cursor-pointer transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-upload text-violet-500"></i>
+              Upload Audio Manual
+              <input id="tts-upload-audio" type="file" accept="audio/*" class="hidden" />
+            </label>
+          </div>
+
+          <p id="tts-status-text" class="text-xs text-slate-500 dark:text-slate-400">
+            Klik <strong>Generate Suara (TTS)</strong> untuk membuat audio WAV/MP3 asli via Gemini TTS, atau unggah file audio sendiri untuk langsung di-download sebagai MP3 (CapCut) atau diekspor ke MP4.
+          </p>
+
+          <!-- Audio Player & Download MP3 (CapCut) / WAV -->
+          <div id="tts-audio-wrapper" class="hidden space-y-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+            <audio id="tts-audio-player" controls class="w-full rounded-xl"></audio>
+            <p id="mp3-meta-info" class="hidden text-xs font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 rounded-xl px-3 py-2"></p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button id="btn-download-mp3" type="button" class="hidden py-3 px-4 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-95 transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20">
+                <i class="fa-solid fa-file-audio"></i>
+                Download MP3 (CapCut)
+              </button>
+              <button id="btn-download-wav" type="button" class="hidden py-3 px-4 rounded-xl font-semibold text-sm bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-wave-square text-cyan-500"></i>
+                Download WAV
+              </button>
+            </div>
+            <button id="btn-export-mp4" type="button" disabled class="w-full py-3 px-4 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:opacity-95 transition flex items-center justify-center gap-2 disabled:opacity-50">
+              <i class="fa-solid fa-film"></i>
+              Export ke MP4
+            </button>
+          </div>
+
+          <!-- Progress Bar Render Video -->
+          <div id="mp4-progress-wrapper" class="hidden space-y-1.5 pt-2">
+            <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+              <div id="mp4-progress-bar" class="h-full bg-gradient-to-r from-cyan-500 to-violet-600 transition-all duration-150" style="width: 0%"></div>
+            </div>
+            <p id="mp4-progress-text" class="text-xs font-medium text-slate-500 dark:text-slate-400">Menyiapkan render...</p>
+          </div>
+
+          <!-- Video Preview & Download MP4/WebM -->
+          <div id="mp4-video-wrapper" class="hidden space-y-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+            <div class="max-w-[260px] mx-auto rounded-2xl overflow-hidden border border-slate-300 dark:border-slate-700 bg-black shadow-lg">
+              <video id="mp4-video-preview" controls class="w-full aspect-[9/16] object-contain"></video>
+            </div>
+            <button id="btn-download-mp4" type="button" class="w-full py-3 px-4 rounded-xl font-bold text-sm text-white bg-emerald-600 hover:bg-emerald-500 transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20">
+              <i class="fa-solid fa-download"></i>
+              Download MP4
+            </button>
+          </div>
+        </div>
+
+        <!-- Scene List Table -->
+        <div class="rounded-3xl bg-white dark:bg-[#111a2e] border border-slate-200 dark:border-slate-700/80 p-5 shadow-xl">
+          <h3 class="text-base font-bold mb-3.5 flex items-center gap-2">
+            <i class="fa-solid fa-clapperboard text-emerald-500"></i>
+            Scene List (Arahan Syuting)
+          </h3>
+          <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-slate-100 dark:bg-slate-900/90 text-slate-600 dark:text-slate-300 uppercase text-[10px] tracking-wider">
+                <tr>
+                  <th class="py-3 px-3">#</th>
+                  <th class="py-3 px-3">Waktu</th>
+                  <th class="py-3 px-3">Arahan Visual</th>
+                  <th class="py-3 px-3">Kamera</th>
+                  <th class="py-3 px-3">Overlay Teks</th>
+                  <th class="py-3 px-3">Audio Cue</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${scenesHtml}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Catatan Kepatuhan -->
+        ${notes.length > 0 ? `
+        <div class="rounded-3xl bg-amber-500/10 border border-amber-500/30 p-5">
+          <h3 class="text-sm font-bold text-amber-700 dark:text-amber-300 flex items-center gap-2 mb-2">
+            <i class="fa-solid fa-scale-balanced"></i>
+            Catatan Kepatuhan &amp; Disclaimer
+          </h3>
+          <ul class="list-disc pl-5 space-y-1 text-amber-800 dark:text-amber-200/90">
+            ${notesHtml}
+          </ul>
+        </div>` : ''}
+      `;
+
+      container.classList.remove('hidden');
+
+      // Attach listeners for result buttons
+      document.getElementById('btn-copy-all-vo').onclick = () => {
+        copyTextToClipboard(formatVOAsText(data), 'Semua naskah VO tersalin!');
+      };
+      document.getElementById('btn-copy-json').onclick = () => {
+        copyTextToClipboard(JSON.stringify(data, null, 2), 'JSON terstruktur tersalin!');
+      };
+      document.getElementById('btn-regenerate').onclick = handleGenerate;
+
+      container.querySelectorAll('.btn-copy-single-hook').forEach(btn => {
+        btn.onclick = () => copyTextToClipboard(btn.dataset.copyHook, 'Hook tersalin!');
+      });
+
+      // Attach listeners for TTS & Export MP4
+      document.getElementById('btn-generate-tts').onclick = handleGenerateTTS;
+      document.getElementById('btn-export-mp4').onclick = handleExportMP4;
+
+      document.getElementById('tts-upload-audio').onchange = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        if (state.ttsAudioUrl) URL.revokeObjectURL(state.ttsAudioUrl);
+        if (state.ttsMp3Url) URL.revokeObjectURL(state.ttsMp3Url);
+        state.ttsAudioBlob = file;
+        state.ttsAudioUrl = URL.createObjectURL(file);
+
+        const audioEl = document.getElementById('tts-audio-player');
+        audioEl.src = state.ttsAudioUrl;
+        document.getElementById('tts-audio-wrapper').classList.remove('hidden');
+        document.getElementById('btn-export-mp4').disabled = false;
+        document.getElementById('btn-download-wav').classList.remove('hidden');
+        const statusEl = document.getElementById('tts-status-text');
+        statusEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1 text-cyan-500"></i> Meng-encode <strong>${escapeHtml(file.name)}</strong> ke format MP3 (128 kbps)...`;
+
+        try {
+          const { mp3Blob, duration } = await encodeAudioBlobToMp3(file);
+          state.ttsMp3Blob = mp3Blob;
+          state.ttsMp3Url = URL.createObjectURL(mp3Blob);
+          state.ttsAudioDuration = duration;
+          updateMp3UiInfo(mp3Blob, duration);
+          statusEl.innerHTML = `<i class="fa-solid fa-circle-check mr-1 text-emerald-500"></i> File audio <strong>${escapeHtml(file.name)}</strong> siap di-download sebagai MP3 (CapCut) atau diekspor ke MP4.`;
+          showToast('Audio manual berhasil di-encode ke MP3!', 'success');
+        } catch (err) {
+          state.ttsMp3Blob = null;
+          state.ttsMp3Url = null;
+          updateMp3UiInfo(null, 0);
+          statusEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1 text-amber-500"></i> Audio dimuat, namun gagal encode otomatis ke MP3: ${escapeHtml(err.message || err)}`;
+          showToast('Audio dimuat, gagal encode MP3.', 'error');
+        }
+      };
+
+      document.getElementById('btn-download-mp3').onclick = () => {
+        if (!state.ttsMp3Blob || !state.ttsMp3Url) {
+          showToast('File MP3 belum tersedia.', 'error');
+          return;
+        }
+        const slug = (state.currentResult?.produk || 'affiliate').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'affiliate';
+        const a = document.createElement('a');
+        a.href = state.ttsMp3Url;
+        a.download = `vo-${slug}.mp3`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast(`Mengunduh vo-${slug}.mp3`, 'success');
+      };
+
+      document.getElementById('btn-download-wav').onclick = () => {
+        if (!state.ttsAudioBlob || !state.ttsAudioUrl) return;
+        const slug = (state.currentResult?.produk || 'affiliate').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'affiliate';
+        const a = document.createElement('a');
+        a.href = state.ttsAudioUrl;
+        a.download = `vo-${slug}.wav`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      };
+
+      document.getElementById('btn-download-mp4').onclick = () => {
+        if (!state.videoBlob || !state.videoUrl) return;
+        const a = document.createElement('a');
+        a.href = state.videoUrl;
+        a.download = `vo-${(state.currentResult?.produk || 'affiliate').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.${state.videoExt || 'mp4'}`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      };
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS & INISIALISASI
+    // =========================================================================
+    function initEvents() {
+      // Theme toggle
+      document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.contains('dark');
+        applyTheme(!isDark);
+      });
+
+      // Status AI Modal
+      document.getElementById('btn-status-ai').addEventListener('click', () => {
+        const modal = document.getElementById('status-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+      document.getElementById('close-status-modal').addEventListener('click', () => {
+        const modal = document.getElementById('status-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+      document.getElementById('status-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'status-modal') {
+          e.target.classList.add('hidden');
+          e.target.classList.remove('flex');
+        }
+      });
+
+      // Bottom navigation
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Mode A: Image Upload
+      const fileInput = document.getElementById('product-image-input');
+      document.getElementById('btn-mode-image').addEventListener('click', () => fileInput.click());
+      document.getElementById('btn-change-image').addEventListener('click', () => fileInput.click());
+
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+          showToast('File harus berupa gambar.', 'error');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = reader.result;
+          const [meta, base64] = dataUrl.split(',');
+          state.imageBase64 = base64;
+          state.imageMimeType = file.type;
+          state.imageDataUrl = dataUrl;
+          state.inputMode = 'image';
+          document.getElementById('image-preview').src = dataUrl;
+          document.getElementById('panel-mode-image').classList.remove('hidden');
+          document.getElementById('panel-mode-text').classList.add('hidden');
+          showToast('Foto produk siap dianalisis AI.', 'success');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      // Mode B: Text Narration
+      document.getElementById('btn-mode-text').addEventListener('click', () => {
+        state.inputMode = 'text';
+        document.getElementById('panel-mode-text').classList.remove('hidden');
+        document.getElementById('panel-mode-image').classList.add('hidden');
+        document.getElementById('input-product-name').focus();
+      });
+
+      // Generate button
+      document.getElementById('btn-generate').addEventListener('click', handleGenerate);
+
+      // Reset form button
+      document.getElementById('btn-reset-form').addEventListener('click', () => {
+        state.inputMode = 'none';
+        state.imageBase64 = null;
+        state.imageMimeType = null;
+        state.imageDataUrl = null;
+        state.currentResult = null;
+        if (state.ttsAudioUrl) URL.revokeObjectURL(state.ttsAudioUrl);
+        if (state.ttsMp3Url) URL.revokeObjectURL(state.ttsMp3Url);
+        if (state.videoUrl) URL.revokeObjectURL(state.videoUrl);
+        state.ttsAudioBlob = null;
+        state.ttsAudioUrl = null;
+        state.ttsMp3Blob = null;
+        state.ttsMp3Url = null;
+        state.videoBlob = null;
+        state.videoUrl = null;
+        fileInput.value = '';
+        document.getElementById('image-extra-notes').value = '';
+        document.getElementById('input-product-name').value = '';
+        document.getElementById('input-product-facts').value = '';
+        document.getElementById('input-claim-limits').value = '';
+        document.getElementById('panel-mode-image').classList.add('hidden');
+        document.getElementById('panel-mode-text').classList.add('hidden');
+        document.getElementById('results-section').classList.add('hidden');
+        document.getElementById('error-card').classList.add('hidden');
+        showToast('Formulir & hasil direset.', 'info');
+      });
+
+      // Clear all history button
+      document.getElementById('btn-clear-all-history').addEventListener('click', () => {
+        if (state.history.length === 0) {
+          showToast('Riwayat sudah kosong.', 'info');
+          return;
+        }
+        showConfirmModal(
+          'Reset Semua Riwayat',
+          'Semua naskah VO dan daftar hook anti-duplikasi yang tersimpan akan dihapus permanen.',
+          () => {
+            state.history = [];
+            saveHistory();
+            renderHistoryList();
+            showToast('Semua riwayat berhasil dihapus.', 'success');
+          }
+        );
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      loadHistory();
+      initEvents();
+    });
+  </script>
+</body>
+</html>
